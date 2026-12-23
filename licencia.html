@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Licencia Automática PDF — 808_bab3</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .lic-grid-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 860px) {
+      .lic-grid-layout {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+      }
+    }
+    .lic-card {
+      background: var(--surface);
+      border: 2px solid #2c2c3f;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .lic-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lic-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--silver);
+      font-family: var(--font-mono);
+    }
+    .lic-form input,
+    .lic-form select {
+      background: #09090d;
+      border: 1.5px solid #2e2e44;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 14px;
+    }
+    .lic-form input:focus,
+    .lic-form select:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+    .credit-lock {
+      background: rgba(57, 255, 20, 0.1);
+      border: 1.5px solid var(--green);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--green);
+    }
+    .contract-sheet {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 12px;
+      padding: 24px 22px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13px;
+      line-height: 1.55;
+      border: 3px solid var(--silver-dark);
+    }
+    .contract-sheet h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+    .contract-sub {
+      text-align: center;
+      font-size: 11px;
+      color: #4b5563;
+      margin: 0 0 16px;
+      font-family: var(--font-mono);
+    }
+    .contract-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      background: #f3f4f6;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+    .contract-cols {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 680px) {
+      .contract-cols {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .contract-cols h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .sig-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 26px;
+      padding-top: 12px;
+    }
+    .sig-line {
+      border-top: 1.5px solid #111827;
+      padding-top: 6px;
+      font-size: 11px;
+      text-align: center;
+    }
+    .lic-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    @media print {
+      body { background: #ffffff; color: #000000; }
+      .site-header, .lic-form-panel, .site-footer { display: none !important; }
+      .page-wrap { max-width: 100%; padding: 0; }
+      .lic-grid-layout { display: block; }
+      .contract-sheet { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>808_bab3</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link">← MÁQUINA</a>
+        <a href="licencia.html" class="nav-link active nav-highlight">LICENCIA PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="section-head">
+      <span class="section-kicker">CONTRATO BILINGÜE ES / EN</span>
+      <h2>Generador de Licencia Automática</h2>
+    </div>
+
+    <div class="lic-grid-layout">
+      <!-- FORMULARIO -->
+      <section class="lic-card lic-form-panel">
+        <form id="licenseForm" class="lic-form">
+          <label>
+            Nombre del artista *
+            <input type="text" id="artistInput" required placeholder="Ej. Doble Tempo" maxlength="80" />
+          </label>
+
+          <label>
+            Nombre del beat *
+            <input type="text" id="beatInput" required placeholder="Ej. NEÓN KRYPTON" maxlength="80" />
+          </label>
+
+          <label>
+            Tipo de licencia *
+            <select id="typeInput">
+              <option value="Licencia Exclusiva">Licencia Exclusiva</option>
+              <option value="Licencia WAV">Licencia WAV</option>
+              <option value="Licencia MP3">Licencia MP3</option>
+            </select>
+          </label>
+
+          <label>
+            Precio acordado (MXN) *
+            <input type="number" id="priceInput" required value="5560" min="0" step="1" />
+          </label>
+
+          <label>
+            Fecha del contrato *
+            <input type="date" id="dateInput" required />
+          </label>
+
+          <div class="credit-lock">
+            Crédito obligatorio incluido:<br />
+            <strong>Prod. 808_bab3</strong>
+          </div>
+
+          <div class="lic-actions">
+            <button type="submit" class="btn-whatsapp-order">
+              Generar y Descargar PDF
+            </button>
+            <button type="button" id="printPdfBtn" class="btn-silver-outline">
+              Imprimir / Guardar PDF
+            </button>
+          </div>
+          <p id="pdfStatus" style="margin:0;font-family:var(--font-mono);font-size:11px;color:var(--green);"></p>
+        </form>
+      </section>
+
+      <!-- VISTA PREVIA DEL CONTRATO -->
+      <section class="contract-sheet" aria-label="Vista previa de la licencia">
+        <h2>ACUERDO DE LICENCIA MUSICAL / BEAT LICENSE AGREEMENT</h2>
+        <p class="contract-sub">808_bab3 · CRÉDITO OBLIGATORIO / MANDATORY CREDIT: Prod. 808_bab3</p>
+
+        <div class="contract-meta">
+          <div><strong>Artista / Artist:</strong> <span id="prevArtist">[Nombre del Artista]</span></div>
+          <div><strong>Beat:</strong> <span id="prevBeat">[Nombre del Beat]</span></div>
+          <div><strong>Licencia / License:</strong> <span id="prevType">Licencia Exclusiva</span></div>
+          <div><strong>Precio / Price:</strong> <span id="prevPrice">$5,560 MXN</span></div>
+          <div><strong>Fecha / Date:</strong> <span id="prevDate">-</span></div>
+          <div><strong>Productor / Producer:</strong> Prod. 808_bab3</div>
+        </div>
+
+        <div class="contract-cols">
+          <div>
+            <h3>Español</h3>
+            <p id="esClause1">
+              Por medio del presente acuerdo, el Productor (<strong>Prod. 808_bab3</strong>) otorga al Artista los derechos correspondientes a la <strong>Licencia Exclusiva</strong> sobre la obra instrumental indicada, una vez liquidado el precio acordado.
+            </p>
+            <p>
+              <strong>Crédito Obligatorio:</strong> El Artista se obliga a incluir el crédito visible <strong>"Prod. 808_bab3"</strong> en el título, descripción y metadatos de todas las plataformas digitales (Spotify, Apple Music, YouTube, etc.).
+            </p>
+            <p>
+              <strong>Regalías y Publishing:</strong> El Productor conserva el 50% de los derechos de autoría musical (Publishing) sobre la composición del instrumental, salvo acuerdo escrito distinto.
+            </p>
+          </div>
+
+          <div>
+            <h3>English</h3>
+            <p id="enClause1">
+              By this agreement, the Producer (<strong>Prod. 808_bab3</strong>) grants the Artist the rights corresponding to the <strong>Licencia Exclusiva</strong> for the above-named instrumental beat upon full payment of the agreed fee.
+            </p>
+            <p>
+              <strong>Mandatory Credit:</strong> Artist must display proper producer credit reading <strong>"Prod. 808_bab3"</strong> in all release titles, descriptions, and digital streaming metadata (Spotify, Apple Music, YouTube, etc.).
+            </p>
+            <p>
+              <strong>Royalties &amp; Publishing:</strong> Producer retains 50% of the musical composition publishing rights unless otherwise agreed in writing.
+            </p>
+          </div>
+        </div>
+
+        <div class="sig-row">
+          <div class="sig-line">
+            <strong>Prod. 808_bab3</strong><br />
+            Productor / Producer
+          </div>
+          <div class="sig-line">
+            <strong id="prevSigArtist">[Nombre del Artista]</strong><br />
+            Artista / Artist
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>808_bab3 — Prod. 808_bab3</p>
+    <div class="footer-links">
+      <a href="index.html">Volver a la Máquina</a>
+      <span>·</span>
+      <a href="tracker.html">Studio Tracker</a>
+    </div>
+  </footer>
+
+  <script src="licencia.js"></script>
+</body>
+</html>

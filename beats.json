@@ -1,0 +1,97 @@
+{
+  "whatsapp": "529711400711",
+  "producerTag": "Prod. 808_bab3",
+  "creditos": [
+    {
+      "titulo": "Putas y Chulos — Doble Tempo, Tomasa del Real, Chzter",
+      "detalle": "20K streams en Spotify",
+      "spotifyUrl": "https://open.spotify.com/intl-es/track/20aF8rJlzp0ZqNvdDm6XQp?si=c31b0d823c4943f7"
+    },
+    {
+      "titulo": "Palpar",
+      "detalle": "Disponible en Spotify",
+      "spotifyUrl": "https://open.spotify.com/intl-es/track/03PY5xfd11XmlAnOCToRii?si=24b3d87ce735484c"
+    },
+    {
+      "titulo": "True Life",
+      "detalle": "Disponible en Spotify",
+      "spotifyUrl": "https://open.spotify.com/intl-es/track/10yDOHfbRJPwhTCLWxGCdb?si=f03691954c81438a"
+    }
+  ],
+  "epServicio": {
+    "titulo": "Producción de EP (4 Tracks)",
+    "total": 10000,
+    "anticipo": 4000,
+    "quincenas": 18,
+    "pagoQuincenal": 333.33
+  },
+  "beats": [
+    {
+      "id": "lsd-bad-trip",
+      "codigo": "A1",
+      "nombre": "LSD BAD TRIP",
+      "tipo": "trap",
+      "vibra": "Dark Trap",
+      "bpm": 131,
+      "tonalidad": "F#m",
+      "audio": "audio/lsd-bad-trip.mp3",
+      "precios": { "mp3": 450, "wav": 1150, "exclusiva": 5560 }
+    },
+    {
+      "id": "drank-levitation",
+      "codigo": "A2",
+      "nombre": "DRANK LEVITATION",
+      "tipo": "trap",
+      "vibra": "R&B Trap",
+      "bpm": 160,
+      "tonalidad": "F#m",
+      "audio": "audio/drank-levitation.mp3",
+      "precios": { "mp3": 450, "wav": 1150, "exclusiva": 5560 }
+    },
+    {
+      "id": "don-perez",
+      "codigo": "B1",
+      "nombre": "DON PEREZ",
+      "tipo": "trap",
+      "vibra": "Trap",
+      "bpm": 130,
+      "tonalidad": "A#m",
+      "audio": "audio/don-perez.mp3",
+      "precios": { "mp3": 450, "wav": 1150, "exclusiva": 5560 }
+    },
+    {
+      "id": "astro-loop",
+      "codigo": "B2",
+      "nombre": "ASTRO LOOP",
+      "tipo": "trap",
+      "vibra": "Trap",
+      "bpm": 122,
+      "tonalidad": "F#",
+      "audio": "audio/astro-loop.mp3",
+      "precios": { "mp3": 450, "wav": 1150, "exclusiva": 5560 }
+    },
+    {
+      "id": "playa-azul-times",
+      "codigo": "C1",
+      "nombre": "PLAYA AZUL TIMES",
+      "tipo": "trap",
+      "vibra": "Trap",
+      "bpm": 120,
+      "tonalidad": "Bbm",
+      "audio": "audio/playa-azul-times.mp3",
+      "precios": { "mp3": 450, "wav": 1150, "exclusiva": 5560 }
+    },
+    {
+      "id": "machine-cry",
+      "codigo": "C2",
+      "nombre": "MACHINE CRY",
+      "tipo": "trap",
+      "vibra": "Emo Trap",
+      "bpm": 120,
+      "tonalidad": "D",
+      "audio": "audio/machine-cry.mp3",
+      "precios": { "mp3": 450, "wav": 1150, "exclusiva": 5560 }
+    }
+  ]
+}
+

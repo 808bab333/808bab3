@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Tracker — 808_bab3</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 720px) {
+      .kpis { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi {
+      background: #0d0d14;
+      border: 2px solid #2b2b3d;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: var(--font-mono);
+    }
+    .kpi small { display: block; font-size: 10px; color: var(--muted); }
+    .kpi strong { font-size: 18px; color: var(--green); }
+    .tracker-card {
+      background: var(--surface);
+      border: 2px solid #2a2a3c;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .row-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .row-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .tracker-card input,
+    .tracker-card select {
+      width: 100%;
+      background: #08080c;
+      border: 1.5px solid #2e2e44;
+      border-radius: 8px;
+      padding: 9px 10px;
+      color: #fff;
+      font-size: 13px;
+    }
+    .item-row {
+      background: #0b0b12;
+      border: 1.5px solid #2a2a3d;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-del {
+      background: transparent;
+      color: #fb7185;
+      border: 1px solid #fb7185;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>808_bab3</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link">← MÁQUINA</a>
+        <a href="licencia.html" class="nav-link">LICENCIA PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="section-head">
+      <span class="section-kicker">CONTROL PRIVADO EN TU NAVEGADOR (LOCALSTORAGE)</span>
+      <h2>Studio Tracker de Comisiones</h2>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><small>COMISIONES ACTIVAS</small><strong id="kAct">0</strong></div>
+      <div class="kpi"><small>COBRADO REAL</small><strong id="kPaid">$0 MXN</strong></div>
+      <div class="kpi"><small>POR COBRAR</small><strong id="kDue">$0 MXN</strong></div>
+      <div class="kpi"><small>FONDO EQUIPO (20%)</small><strong id="kGear">$0 MXN</strong></div>
+    </div>
+
+    <section class="tracker-card">
+      <form id="addForm" class="custom-form">
+        <div class="row-grid">
+          <label>Cliente *<input id="tClient" required placeholder="Ej. Cliente 1" /></label>
+          <label>Trabajo *<input id="tWork" required placeholder="Ej. Mezcla 2 canciones" /></label>
+          <label>Total (MXN) *<input id="tTotal" type="number" required value="1500" /></label>
+          <label>Ya pagado (MXN)<input id="tPaid" type="number" value="0" /></label>
+          <label>Estado
+            <select id="tStatus">
+              <option value="Pendiente">Pendiente</option>
+              <option value="En proceso">En proceso</option>
+              <option value="Revisión">Revisión</option>
+              <option value="Entregado">Entregado</option>
+            </select>
+          </label>
+          <label>Nota<input id="tNote" placeholder="Qué falta entregar..." /></label>
+        </div>
+        <button type="submit" class="btn-whatsapp-order">Agregar a mi Tracker</button>
+      </form>
+    </section>
+
+    <section id="listBox"></section>
+  </main>
+
+  <script>
+    (() => {
+      const KEY = "808_babe_tracker_v1";
+      const listBox = document.getElementById("listBox");
+      const load = () => JSON.parse(localStorage.getItem(KEY) || "[]");
+      const save = (arr) => localStorage.setItem(KEY, JSON.stringify(arr));
+      const mxn = (n) => "$" + Number(n || 0).toLocaleString("es-MX") + " MXN";
+      const esc = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+      function render() {
+        const items = load();
+        let act = 0, paid = 0, due = 0;
+        items.forEach((it) => {
+          if (it.status !== "Entregado") act++;
+          paid += Number(it.paid || 0);
+          due += Math.max(0, Number(it.total || 0) - Number(it.paid || 0));
+        });
+        document.getElementById("kAct").textContent = String(act);
+        document.getElementById("kPaid").textContent = mxn(paid);
+        document.getElementById("kDue").textContent = mxn(due);
+        document.getElementById("kGear").textContent = mxn(Math.round(paid * 0.2));
+
+        if (!items.length) {
+          listBox.innerHTML = '<div class="tracker-card">Aún no registras comisiones aquí. Todo se guarda solo en tu navegador, nadie más lo ve.</div>';
+          return;
+        }
+        listBox.innerHTML = items.map((it, idx) => `
+          <article class="item-row">
+            <div class="item-top">
+              <strong>${esc(it.client)} — ${esc(it.work)}</strong>
+              <span class="slot-type">${esc(it.status)}</span>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:12px;color:var(--silver);">
+              Total: ${mxn(it.total)} · Pagado: ${mxn(it.paid)} · Resta: ${mxn(Math.max(0, it.total - it.paid))}
+            </div>
+            ${it.note ? `<div style="font-size:13px;color:var(--muted);">${esc(it.note)}</div>` : ""}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-silver-outline" data-done="${idx}">Marcar Entregado y Pagado</button>
+              <button type="button" class="btn-del" data-del="${idx}">Borrar</button>
+            </div>
+          </article>
+        `).join("");
+
+        listBox.querySelectorAll("[data-done]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const arr = load();
+            const i = Number(b.dataset.done);
+            arr[i].status = "Entregado";
+            arr[i].paid = arr[i].total;
+            save(arr);
+            render();
+          });
+        });
+        listBox.querySelectorAll("[data-del]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const arr = load();
+            arr.splice(Number(b.dataset.del), 1);
+            save(arr);
+            render();
+          });
+        });
+      }
+
+      document.getElementById("addForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const arr = load();
+        arr.unshift({
+          client: document.getElementById("tClient").value.trim(),
+          work: document.getElementById("tWork").value.trim(),
+          total: Number(document.getElementById("tTotal").value || 0),
+          paid: Number(document.getElementById("tPaid").value || 0),
+          status: document.getElementById("tStatus").value,
+          note: document.getElementById("tNote").value.trim(),
+        });
+        save(arr);
+        e.target.reset();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
