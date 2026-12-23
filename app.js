@@ -3,7 +3,6 @@
     data: null,
     activeFilter: "todos",
     selectedBeat: null,
-    selectedLicense: "mp3",
     playingBeatId: null,
     audio: new Audio(),
   };
@@ -27,14 +26,13 @@
     trayPlayBtn: document.getElementById("trayPlayBtn"),
     trayProgressFill: document.getElementById("trayProgressFill"),
     trayTime: document.getElementById("trayTime"),
-    priceMp3: document.getElementById("priceMp3"),
-    priceWav: document.getElementById("priceWav"),
-    priceExclusiva: document.getElementById("priceExclusiva"),
+    licenseSelect: document.getElementById("licenseSelect"),
     whatsappOrderBtn: document.getElementById("whatsappOrderBtn"),
-    goLicensePdfBtn: document.getElementById("goLicensePdfBtn"),
+    moreBtn: document.getElementById("moreBtn"),
+    moreModal: document.getElementById("moreModal"),
+    closeMoreBtn: document.getElementById("closeMoreBtn"),
     creditsGrid: document.getElementById("creditsGrid"),
     epWhatsappBtn: document.getElementById("epWhatsappBtn"),
-    customOrderForm: document.getElementById("customOrderForm"),
   };
 
   function esc(str) {
@@ -66,7 +64,7 @@
   }
 
   function buildWhatsappUrl(message) {
-    const phone = String(state.data?.whatsapp || "5215500000000").replace(/\D/g, "");
+    const phone = String(state.data?.whatsapp || "529711400711").replace(/\D/g, "");
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   }
 
@@ -75,18 +73,17 @@
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       const ctx = new Ctx();
-      const notes = [330, 440, 660, 880];
-      notes.forEach((freq, i) => {
+      [330, 440, 660, 880].forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "square";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.06);
-        gain.gain.setValueAtTime(0.04, ctx.currentTime + i * 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.06 + 0.09);
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.055);
+        gain.gain.setValueAtTime(0.035, ctx.currentTime + i * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.055 + 0.08);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.06);
-        osc.stop(ctx.currentTime + i * 0.06 + 0.1);
+        osc.start(ctx.currentTime + i * 0.055);
+        osc.stop(ctx.currentTime + i * 0.055 + 0.09);
       });
     } catch {}
   }
@@ -107,7 +104,6 @@
       return;
     }
 
-    // Solo suena un beat a la vez
     state.audio.pause();
     state.audio.currentTime = 0;
     state.playingBeatId = beat.id;
@@ -134,46 +130,34 @@
       el.trayActive.classList.add("drop-anim");
     }
 
-    el.trayCode.textContent = beat.codigo || "BEAT";
+    el.trayCode.textContent = beat.codigo || "01";
     el.trayName.textContent = beat.nombre;
     el.trayMeta.textContent = `${beat.tipo} · ${beat.bpm} BPM · ${beat.tonalidad}`;
 
-    const precios = beat.precios || {};
-    el.priceMp3.textContent = `$${formatMoney(precios.mp3 ?? 450)} MXN`;
-    el.priceWav.textContent = `$${formatMoney(precios.wav ?? 1150)} MXN`;
-    el.priceExclusiva.textContent = `desde $${formatMoney(precios.exclusiva ?? 5560)} MXN`;
+    const p = beat.precios || {};
+    el.licenseSelect.options[0].textContent = `MP3 — $${formatMoney(p.mp3 ?? 450)} MXN`;
+    el.licenseSelect.options[1].textContent = `WAV — $${formatMoney(p.wav ?? 1150)} MXN`;
+    el.licenseSelect.options[2].textContent = `Exclusiva — desde $${formatMoney(p.exclusiva ?? 5560)} MXN`;
 
-    updateLicenseSelection();
+    updateWhatsappOrderLink();
     renderBeats();
     syncTrayPlayerUi();
   }
 
-  function updateLicenseSelection() {
+  function updateWhatsappOrderLink() {
     const beat = state.selectedBeat;
     if (!beat) return;
 
-    document.querySelectorAll(".license-card").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.license === state.selectedLicense);
-    });
-
-    const precios = beat.precios || {};
+    const p = beat.precios || {};
+    const key = el.licenseSelect.value;
     const map = {
-      mp3: { label: "MP3", price: precios.mp3 ?? 450 },
-      wav: { label: "WAV", price: precios.wav ?? 1150 },
-      exclusiva: { label: "Exclusiva", price: precios.exclusiva ?? 5560 },
+      mp3: { label: "MP3", price: p.mp3 ?? 450 },
+      wav: { label: "WAV", price: p.wav ?? 1150 },
+      exclusiva: { label: "Exclusiva", price: p.exclusiva ?? 5560 },
     };
-    const chosen = map[state.selectedLicense] || map.mp3;
-    const priceStr = `${formatMoney(chosen.price)} MXN`;
-    const msg = `Quiero el beat ${beat.nombre} en licencia ${chosen.label} por $${priceStr}`;
-
+    const chosen = map[key] || map.mp3;
+    const msg = `Quiero el beat ${beat.nombre} en licencia ${chosen.label} por $${formatMoney(chosen.price)} MXN`;
     el.whatsappOrderBtn.href = buildWhatsappUrl(msg);
-
-    const params = new URLSearchParams({
-      beat: beat.nombre,
-      tipo: chosen.label === "Exclusiva" ? "Licencia Exclusiva" : `Licencia ${chosen.label}`,
-      precio: String(chosen.price),
-    });
-    el.goLicensePdfBtn.href = `licencia.html?${params.toString()}`;
   }
 
   function syncTrayPlayerUi() {
@@ -213,7 +197,7 @@
     el.lcdCount.textContent = `${beats.length} BEAT${beats.length === 1 ? "" : "S"}`;
 
     if (beats.length === 0) {
-      el.beatsGrid.innerHTML = `<div class="loading-slot">No hay beats en esta categoría todavía.</div>`;
+      el.beatsGrid.innerHTML = `<div class="loading-slot">Sin beats en esta categoría.</div>`;
       return;
     }
 
@@ -240,10 +224,7 @@
           <span class="slot-type">${esc(beat.tipo)}</span>
         </div>
         <h3 class="slot-name">${esc(beat.nombre)}</h3>
-        <div class="slot-specs">
-          <span class="spec-tag">${esc(beat.bpm)} BPM</span>
-          <span class="spec-tag">${esc(beat.tonalidad)}</span>
-        </div>
+        <div class="slot-meta-line">${esc(beat.bpm)} BPM · ${esc(beat.tonalidad)}</div>
         <div class="slot-player-row">
           <button type="button" class="btn-play-slot" aria-label="Reproducir ${esc(beat.nombre)}">
             ${isPlaying ? "⏸" : "▶"}
@@ -252,10 +233,7 @@
             <div class="progress-fill" style="width:${currentPct}%"></div>
           </div>
         </div>
-        <div class="slot-foot">
-          <span class="slot-price-from">Desde $${formatMoney(mp3Price)} MXN</span>
-          <span class="slot-pick-hint">${isSelected ? "EN BANDEJA" : "ELEGIR"}</span>
-        </div>
+        <div class="slot-price-from">Desde $${formatMoney(mp3Price)} MXN</div>
       `;
 
       const playBtn = card.querySelector(".btn-play-slot");
@@ -266,7 +244,7 @@
       });
 
       card.addEventListener("click", () => {
-        selectBeat(beat, false);
+        selectBeat(beat, true);
         el.trayActive.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
 
@@ -274,59 +252,27 @@
     });
   }
 
-  function renderCredits() {
+  function renderMoreModalData() {
     const credits = state.data?.creditos || [];
     el.creditsGrid.innerHTML = credits
       .map(
         (c) => `
-        <article class="credit-card">
+        <div class="credit-row">
           <div>
-            <h3>${esc(c.titulo)}</h3>
-            <p>${esc(c.detalle)}</p>
+            <strong>${esc(c.titulo)}</strong>
+            <small>${esc(c.detalle)}</small>
           </div>
-          <a href="${esc(c.spotifyUrl)}" target="_blank" rel="noopener noreferrer" class="btn-spotify">
-            Escuchar en Spotify ↗
-          </a>
-        </article>
+          <a href="${esc(c.spotifyUrl)}" target="_blank" rel="noopener noreferrer" class="btn-spotify">Spotify ↗</a>
+        </div>
       `
       )
       .join("");
-  }
 
-  function setupEpAndCustom() {
-    const ep = state.data?.epServicio || {
-      total: 10000,
-      anticipo: 4000,
-      quincenas: 18,
-      pagoQuincenal: 333.33,
-    };
+    const ep = state.data?.epServicio || { total: 10000, anticipo: 4000, quincenas: 18, pagoQuincenal: 333.33 };
     const epMsg = `Hola 808_bab3, quiero cotizar la producción del EP de 4 tracks ($${formatMoney(ep.total)} MXN con anticipo de $${formatMoney(ep.anticipo)} MXN y ${ep.quincenas} pagos quincenales de $${formatMoney(ep.pagoQuincenal)} MXN).`;
     el.epWhatsappBtn.href = buildWhatsappUrl(epMsg);
-
-    el.customOrderForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const service = document.getElementById("customService").value;
-      const genre = document.getElementById("customGenre").value;
-      const bpm = document.getElementById("customBpm").value.trim();
-      const artist = document.getElementById("customArtist").value.trim();
-      const notes = document.getElementById("customNotes").value.trim();
-
-      const msg = [
-        `Hola 808_bab3, quiero cotizar un encargo a medida:`,
-        `Servicio: ${service}`,
-        `Género: ${genre}`,
-        bpm ? `BPM/Tonalidad: ${bpm}` : null,
-        artist ? `Artista: ${artist}` : null,
-        notes ? `Notas/Ref: ${notes}` : null,
-      ]
-        .filter(Boolean)
-        .join("\n");
-
-      window.open(buildWhatsappUrl(msg), "_blank", "noopener,noreferrer");
-    });
   }
 
-  // BOTÓN ZAAR: sacudida + caída a bandeja + beat listo
   el.zaarBtn.addEventListener("click", () => {
     const pool = getFilteredBeats();
     if (pool.length === 0) return;
@@ -355,6 +301,8 @@
     if (state.selectedBeat) togglePlayBeat(state.selectedBeat);
   });
 
+  el.licenseSelect.addEventListener("change", updateWhatsappOrderLink);
+
   document.querySelectorAll(".filter-chip").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".filter-chip").forEach((b) => b.classList.remove("active"));
@@ -364,11 +312,16 @@
     });
   });
 
-  document.querySelectorAll(".license-card").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.selectedLicense = btn.dataset.license;
-      updateLicenseSelection();
-    });
+  el.moreBtn.addEventListener("click", () => {
+    el.moreModal.classList.remove("hidden");
+  });
+
+  el.closeMoreBtn.addEventListener("click", () => {
+    el.moreModal.classList.add("hidden");
+  });
+
+  el.moreModal.addEventListener("click", (e) => {
+    if (e.target === el.moreModal) el.moreModal.classList.add("hidden");
   });
 
   state.audio.addEventListener("timeupdate", updateProgressBars);
@@ -385,10 +338,9 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = await res.json();
       renderBeats();
-      renderCredits();
-      setupEpAndCustom();
+      renderMoreModalData();
     } catch (err) {
-      el.beatsGrid.innerHTML = `<div class="loading-slot">Error al cargar beats.json (${esc(err.message)}). Abre el sitio desde GitHub Pages o un servidor local.</div>`;
+      el.beatsGrid.innerHTML = `<div class="loading-slot">Error al cargar beats.json (${esc(err.message)}).</div>`;
     }
   }
 
